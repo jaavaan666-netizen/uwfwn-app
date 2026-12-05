@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Yangu</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; }
+    nav { display: flex; gap: 8px; padding: 10px; background: #222; }
+    nav button { padding: 8px 14px; border: 0; border-radius: 6px; cursor: pointer; }
+    .page { display: none; padding: 20px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <button onclick="showPage('home')">Menyu</button>
+  <button onclick="showPage('about')">Kuhusu</button>
+  <button onclick="showPage('contact')">Mawasiliano</button>
+  <button onclick="showPage('lipia')">Lipia</button>
+</nav>
+
+<div id="home" class="page"><h2>Karibu</h2></div>
+<div id="about" class="page"><h2>Kuhusu sisi</h2></div>
+<div id="contact" class="page"><h2>Mawasiliano</h2></div>
+
+<div id="lipia" class="page">
+  <h2>Thibitisha malipo</h2>
+  <textarea id="ujumbe" rows="6" style="width:100%" placeholder="Bandika meseji ya malipo ya Mixx hapa"></textarea>
+  <p style="margin:10px 0 4px">Au pakia screenshot ya meseji:</p>
+  <input type="file" id="picha" accept="image/*">
+  <br><button onclick="thibitisha()" style="padding:10px 16px;margin-top:8px">Thibitisha</button>
+  <p id="jibu"></p>
+</div>
+
+<script>
+async function thibitisha(){
+  const j = document.getElementById('jibu');
+  j.textContent = 'Inakagua...';
+  const fd = new FormData();
+  fd.append('ujumbe', document.getElementById('ujumbe').value);
+  const f = document.getElementById('picha').files[0];
+  if (f) fd.append('picha', f);
+  try {
+    const r = await fetch('/thibitisha', {method:'POST', body: fd});
+    j.textContent = (await r.json()).msg;
+  } catch(e) { j.textContent = 'Hitilafu ya mtandao'; }
+}
+
+function showPage(id) {
+  if (!document.getElementById(id)) id = 'home';
+  document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  if (location.hash.slice(1) !== id) location.hash = id;
+  try { localStorage.setItem('lastPage', id); } catch (e) {}
+}
+
+window.addEventListener('load', () => {
+  let saved = null;
+  try { saved = localStorage.getItem('lastPage'); } catch (e) {}
+  showPage(location.hash.slice(1) || saved || 'home');
+});
+
+window.addEventListener('hashchange', () => showPage(location.hash.slice(1) || 'home'));
+</script>
+
+</body>
+</html>
